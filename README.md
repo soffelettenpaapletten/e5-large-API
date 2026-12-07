@@ -6,18 +6,23 @@ The API takes a text string as input and returns a normalized, 1024-dimensional 
 
 ## Prerequisites
 
-- Python 3
+- Python 3.12 (tested with Python 3.12.10)
 - pip
 - Internet connection for the initial model download
 
 ## Installation
 
-Clone the repository and navigate to the project directory.
+Clone the repository and navigate to the project directory:
+```bash
+git clone https://github.com/soffelettenpaapletten/e5-large-API.git
+cd e5-large-API
+```
+
 
 Create a virtual environment:
 
 ```bash
-python3 -m venv .venv
+python3.12 -m venv .venv
 ```
 
 Activate the virtual environment:
@@ -45,7 +50,7 @@ pip install -r requirements.txt
 From the project root, run:
 
 ```bash
-uvicorn embedder.main:app --reload
+uvicorn embedder.main:app --log-config logging.json
 ```
 
 The model is downloaded automatically on the first run and cached locally. Initial startup may therefore take a few minutes.
@@ -79,9 +84,85 @@ A successful request returns HTTP status code `200` and a JSON object containing
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/` | Check whether the API is running |
+| GET | `/health/live` | Liveness check |
 | POST | `/embed` | Generate a text embedding |
 | GET | `/docs` | Interactive API documentation via Swagger UI |
 | GET | `/openapi.json` | OpenAPI specification |
+
+
+## Input Validation
+
+The API validates incoming requests using Pydantic.
+
+- Text must be non-empty after whitespace stripping.
+- Maximum input length: 10,000 characters.
+- Maximum sequence length: 512 tokens, including the
+  model prefix and special tokens.
+- Unknown request fields are rejected.
+- Input type must be `query` or `passage`.
+
+The default input type is `query`. The appropriate E5
+prefix is applied automatically.
+
+Inputs exceeding the token limit are rejected rather
+than silently truncated.
+
+## Error Handling
+
+| Status code | Description |
+|---|---|
+| 200 | Successful request |
+| 422 | Invalid input or token limit exceeded |
+| 500 | Internal embedding generation failure |
+
+Internal exception details are not exposed to clients.
+
+## Logging
+
+The API uses structured JSON logging to standard output.
+
+Logged events include:
+
+- Model initialization and loading duration.
+- Successful embedding generation and duration.
+- Input validation failures.
+- Token limit violations.
+- Internal embedding generation errors.
+- HTTP access logs.
+
+Application logs do not explicitly include input text
+or embedding vectors.
+
+## Automated Tests
+
+Install the development dependencies:
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+Run the test suite from the project root:
+
+```bash
+python -m pytest -v
+```
+
+The tests cover:
+
+- Successful embedding generation.
+- Embedding dimensions, finite values and normalization.
+- Input validation.
+- Model token limits.
+- Query and passage input types.
+- Default input type.
+- Root and liveness endpoints.
+- Internal error handling and error logging.
+
+Integration tests use the actual embedding model.
+Mocking is used to simulate an internal failure.
+
+The API server does not need to be running during testing.
+
 
 ## Stopping the API
 
