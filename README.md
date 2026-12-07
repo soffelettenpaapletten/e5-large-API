@@ -1,4 +1,5 @@
 # E5-large Embedding API
+[![CI](https://github.com/soffelettenpaapletten/e5-large-API/actions/workflows/ci.yml/badge.svg)](https://github.com/soffelettenpaapletten/e5-large-API/actions/workflows/ci.yml)
 
 An API built with FastAPI for generating multilingual text embeddings using the `intfloat/multilingual-e5-large` model.
 
@@ -44,6 +45,12 @@ Install the required dependencies:
 ```bash
 pip install -r requirements.txt
 ```
+
+## Continuous Integration
+
+GitHub Actions automatically runs the test suite on
+pushes and pull requests targeting the main branch.
+The tests run in a Linux environment using Python 3.12.10.
 
 ## Running the API
 
