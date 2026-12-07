@@ -8,6 +8,7 @@ from embedder.main import app
 
 client = TestClient(app)
 
+
 def test_embed_valid_input():
     response = client.post(
         "/embed",
@@ -60,7 +61,7 @@ def test_embed_token_limit_exceeded():
     )
 
     assert response.status_code == 422
-    assert response.json()["detail"] == "Input exceeds 512 tokens"
+    assert response.json()["detail"] == "Input exceeds token limit"
 
 
 def test_embed_passage():
@@ -135,3 +136,19 @@ def test_embed_internal_error(monkeypatch, caplog):
         and record.message == "Embedding generation failed"
         for record in caplog.records
     )
+
+
+def test_validation_error_does_not_expose_input(caplog):
+    sensitive_text = "Confidential user input"
+
+    response = client.post(
+        "/embed",
+        json={
+            "text": sensitive_text,
+            "input_type": "invalid"
+        }
+    )
+
+    assert response.status_code == 422
+    assert sensitive_text not in response.text
+    assert sensitive_text not in caplog.text

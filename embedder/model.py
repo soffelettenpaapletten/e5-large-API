@@ -16,9 +16,7 @@ try:
 
     start = perf_counter()
 
-    model = SentenceTransformer(
-        MODEL_NAME
-    )
+    model = SentenceTransformer(MODEL_NAME)
 
     duration_ms = (perf_counter() - start) * 1000
 
@@ -34,13 +32,13 @@ except Exception:
     raise
 
 
-# Custom exception for token limit exceedance
+# Token limit exception
 class TokenLimitExceededError(ValueError):
     """Raised when input exceeds the model's token limit."""
     pass
 
 
-# Embedding generation function
+# Embedding generation
 def generate_embedding(
     text: str,
     input_type: Literal["query", "passage"] = "query"
@@ -61,7 +59,7 @@ def generate_embedding(
 
     if len(tokens) > model.max_seq_length:
         raise TokenLimitExceededError(
-            f"Input exceeds {model.max_seq_length} tokens"
+            f"Input exceeds token limit"
         )
 
     return model.encode(

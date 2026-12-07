@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from embedder.config import EMBEDDING_DIMENSION, MAX_INPUT_LENGTH
 
+
 class EmbeddingRequest(BaseModel):
     """Input schema for embedding generation."""
     model_config = ConfigDict(

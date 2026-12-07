@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 app = FastAPI()
 
 
-# Request validation error handler to prevent exposing raw input in logs or responses
+# Request validation error
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
     request: Request,
@@ -40,10 +40,10 @@ async def validation_exception_handler(
     )
 
 
-# API health status and endpoints
+# Health and status endpoints
 @app.get("/")
 def root() -> dict[str, str]:
-    """Return the basic status of the API."""
+    """Return a welcome message for the API."""
     return {"message": "API is running"}
 
 
@@ -55,7 +55,7 @@ def liveness() -> dict[str, str]:
 
 # Embedding endpoint
 @app.post("/embed", response_model=EmbeddingResponse)
-def embed(request: EmbeddingRequest) -> EmbeddingResponse: 
+def embed(request: EmbeddingRequest) -> EmbeddingResponse:
     """Generate a normalized 1024-dimensional embedding.
 
     Supports query and passage input types for multilingual
@@ -89,6 +89,7 @@ def embed(request: EmbeddingRequest) -> EmbeddingResponse:
 
     except TokenLimitExceededError as e:
         logger.warning("Token limit exceeded")
+        
         raise HTTPException(
             status_code=422,
             detail=str(e)

@@ -74,13 +74,28 @@ http://127.0.0.1:8000/docs
 
 1. Expand the `POST /embed` endpoint.
 2. Click **Try it out**.
-3. Enter a text string in the request body:
+3. Enter a text string in the request body.
+
+For search queries, use the `query` input type:
 
 ```json
 {
-  "text": "Jeg elsker katte."
+  "text": "Hvordan fungerer min pensionsopsparing?",
+  "input_type": "query"
 }
 ```
+
+For documents or passages to be retrieved through semantic search,
+use the `passage` input type:
+
+```json
+{
+  "text": "Pensionsopsparing sikrer din økonomiske fremtid.",
+  "input_type": "passage"
+}
+```
+
+If `input_type` is omitted, the API defaults to `query`.
 
 4. Click **Execute**.
 
