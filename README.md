@@ -50,7 +50,7 @@ pip install -r requirements.txt
 
 GitHub Actions automatically runs the test suite on
 pushes and pull requests targeting the main branch.
-The tests run in a Linux environment using Python 3.12.10.
+The tests run in a Linux environment using Python 3.12.
 
 ## Running the API
 
@@ -129,6 +129,17 @@ prefix is applied automatically.
 Inputs exceeding the token limit are rejected rather
 than silently truncated.
 
+## Output Validation
+
+The embedding response is validated using Pydantic.
+
+- Exactly 1024 dimensions.
+- All values must be finite (`FiniteFloat`).
+- Infinity, negative infinity and NaN are rejected.
+
+Embeddings are L2-normalized by the model.
+Normalization is verified through automated tests.
+
 ## Error Handling
 
 | Status code | Description |
@@ -145,8 +156,8 @@ The API uses structured JSON logging to standard output.
 
 Logged events include:
 
-- Model initialization and loading duration.
-- Successful embedding generation and duration.
+- Model initialization and loading duration in milliseconds.
+- Successful embedding generation and duration in milliseconds.
 - Input validation failures.
 - Token limit violations.
 - Internal embedding generation errors.
@@ -179,6 +190,8 @@ The tests cover:
 - Default input type.
 - Root and liveness endpoints.
 - Internal error handling and error logging.
+- Rejection of incorrectly sized embedding vectors.
+- Rejection of non-finite embedding values.
 
 Integration tests use the actual embedding model.
 Mocking is used to simulate an internal failure.
