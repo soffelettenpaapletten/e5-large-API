@@ -1,10 +1,12 @@
 import math
 
+from pydantic import ValidationError
 import pytest
 
 from fastapi.testclient import TestClient
 
 from embedder.main import app
+from embedder.schemas import EmbeddingResponse
 
 client = TestClient(app)
 
@@ -152,3 +154,22 @@ def test_validation_error_does_not_expose_input(caplog):
     assert response.status_code == 422
     assert sensitive_text not in response.text
     assert sensitive_text not in caplog.text
+
+
+@pytest.mark.parametrize("dimension", [0, 1023, 1025])
+def test_embedding_invalid_dimension(dimension: int):
+    with pytest.raises(ValidationError):
+        EmbeddingResponse(embedding=[0.0] * dimension)
+
+
+@pytest.mark.parametrize("value", [
+    float("inf"),
+    float("-inf"),
+    float("nan")
+])
+def test_embedding_non_finite_value(value: float):
+    embedding = [0.0] * 1024
+    embedding[0] = value
+
+    with pytest.raises(ValidationError):
+        EmbeddingResponse(embedding=embedding)
